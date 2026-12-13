@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#112239" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="筋トレタイマー" />
+  <title>筋トレ・インターバルタイマー</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1726;--panel:#14243a;--muted:#9baec5;--line:#2a4058;--accent:#62d6ae;--gold:#ffd484;--text:#f6f9fd;--button:#24435b;}
+    *{box-sizing:border-box} html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif} button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+    .app{max-width:670px;margin:0 auto;padding:22px 16px 60px}.topline{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.12em;font-weight:800}.head{font-size:24px;font-weight:800;margin:4px 0 3px}.subtitle{font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 17px}
+    .timer{border:1px solid #2d5062;background:linear-gradient(155deg,#17334a,#102238);border-radius:24px;padding:24px 18px;text-align:center;box-shadow:0 10px 32px #06111e55}.countline{color:var(--accent);font-size:13px;font-weight:800;letter-spacing:.04em}.current{font-weight:850;font-size:25px;margin:10px 0 7px;min-height:36px}.clock{font-size:clamp(76px,20vw,112px);font-weight:850;font-variant-numeric:tabular-nums;line-height:1.14;letter-spacing:-.04em}.unit{color:var(--muted);font-size:15px}.track{height:9px;overflow:hidden;background:#081624;border-radius:99px;margin:21px 3px 13px}.fill{height:100%;background:var(--accent);width:0;transition:width .1s linear}.next{color:#d5e3f0;font-size:14px;line-height:1.6;min-height:24px}.detail{color:var(--muted);font-size:12px;margin-top:7px}.timer.rest{background:linear-gradient(145deg,#40351e,#201f20);border-color:#70603b}.timer.rest .countline{color:var(--gold)}.timer.rest .fill{background:var(--gold)}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.btn{padding:15px 9px;border-radius:15px;border:1px solid var(--line);color:var(--text);background:var(--button);font-weight:750;min-height:54px}.btn.primary{background:var(--accent);color:#071a20;border-color:transparent}.btn.slim{min-height:43px;padding:10px 13px;font-size:14px}.minitools{display:flex;gap:10px;margin:12px 0 5px;align-items:center;flex-wrap:wrap}.toggle{display:flex;gap:7px;align-items:center;color:#d5e3f0;font-size:13px;cursor:pointer}.toggle input{accent-color:var(--accent);width:17px;height:17px}.muted{color:var(--muted)}
+    .section{margin-top:20px;background:var(--panel);padding:16px;border:1px solid var(--line);border-radius:17px}.section h2{font-size:16px;margin:0 0 12px}.stats{display:flex;flex-wrap:wrap;gap:8px}.pill{border:1px solid var(--line);color:#d9e7f1;padding:7px 10px;border-radius:999px;font-size:12px}.steps{display:grid;gap:5px;max-height:320px;overflow-y:auto}.step{display:grid;grid-template-columns:25px 1fr auto;gap:8px;align-items:center;padding:9px;border-radius:9px;color:#bccbdb;font-size:13px}.step:nth-child(2n){background:#1a2c42}.step.active{background:#24483e;color:white;outline:1px solid #478e76}.step.passed{opacity:.52}.step .num{color:#8da4b7;font-size:11px}.step.rest-step{color:#a9bcc9}.step .duration{font-variant-numeric:tabular-nums;color:#e0edf7;font-weight:650}
+    details{margin-top:15px}summary{cursor:pointer;color:#d2e3f2;font-weight:700;font-size:14px} .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#c2d5e7}.field input,.field select{min-width:0;width:100%;background:#0c1d30;border:1px solid #456078;border-radius:9px;color:#fff;padding:9px;font-size:16px}.footnote{font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px}.footer{font-size:12px;color:#9eb0c4;line-height:1.7;margin:18px 3px 0}.status{font-size:12px;text-align:center;color:var(--muted);min-height:19px;margin-top:9px}.done{color:var(--accent)}
+    @media(max-width:380px){.app{padding:16px 12px 45px}.head{font-size:21px}.timer{padding:21px 12px}.current{font-size:21px}.fields{gap:9px}}
+    .clock{display:block;width:100%;border:2px solid transparent;border-radius:16px;background:transparent;color:var(--text);padding:0;touch-action:manipulation}.clock:disabled{opacity:1;cursor:default}.clock:not(:disabled){border-color:var(--accent);background:#0b172655}.clock:focus-visible{outline:3px solid white}.clock:not(:disabled):active{background:#24483e}.timer.manual .track{visibility:hidden}
+  </style>
+</head>
+<body>
+<main class="app">
+  <div class="topline"><div class="eyebrow">NO ADS · NO SUBSCRIPTION</div><div class="muted" style="font-size:12px">ver. 0.3.1</div></div>
+  <h1 class="head">筋トレ・インターバルタイマー</h1>
+  <p class="subtitle">プランク6セット → デッドバグ → 背筋 → 腕立て → スクワット。プランクはカウントダウン、その他の種目はカウントアップ。時計をタップして次へ。</p>
+  <section class="timer" id="timerPanel" aria-live="off">
+    <div class="countline" id="countLine">準備OK</div>
+    <div class="current" id="currentName">スタートを押して開始</div>
+    <button class="clock" id="clock" type="button" disabled aria-label="タイマー">0:10</button>
+    <div class="unit" id="unitLabel">準備時間</div>
+    <div class="track"><div class="fill" id="progressBar"></div></div>
+    <div class="next" id="nextName">次：正面プランク（1周目）</div>
+    <div class="detail" id="totalRemain">タイマー部分 合計 7:00 ＋ スクワット20回</div>
+  </section>
+  <div class="controls">
+    <button id="mainBtn" class="btn primary" type="button">▶ スタート</button>
+    <button id="skipBtn" class="btn" type="button" disabled>次へ →</button>
+    <button id="resetBtn" class="btn slim" type="button">中止・結果表示</button>
+    <button id="testBtn" class="btn slim" type="button">♪ 音声テスト</button>
+  </div>
+  <div class="minitools">
+    <label class="toggle"><input id="soundOn" type="checkbox" checked> 合図音</label>
+    <label class="toggle"><input id="tickOn" type="checkbox" checked> カチカチ音（毎秒）</label>
+    <label class="toggle"><input id="voiceOn" type="checkbox" checked> 種目を読み上げ</label>
+    <span id="wakeStatus" class="muted" style="font-size:12px"></span>
+  </div>
+  <div class="status" id="status" role="status"></div>
+  <section class="section" id="result" hidden><h2 id="resultTitle">トレーニング結果</h2><div class="stats" id="resultStats"></div><div class="steps" id="resultList" style="margin-top:12px"></div><p class="footnote">推定活動カロリー（安静時を差し引いた概算）。プランク・デッドバグ・背筋は2.8 METs、腕立て・スクワットは3.0 METsと仮定。準備・休憩・一時停止は加算しません。</p></section>
+  <section class="section">
+    <h2>今日のメニュー <span id="menuSummary" class="muted" style="font-size:12px;font-weight:400"></span></h2>
+    <div class="steps" id="stepList"></div>
+  </section>
+  <section class="section">
+    <details id="settingsDetails">
+      <summary>⚙ 秒数・セット数・体重を変える</summary>
+      <div class="fields" id="settingsFields"></div>
+      <div class="controls" style="margin-top:13px"><button type="button" id="applyBtn" class="btn primary slim">設定を反映</button><button type="button" id="defaultsBtn" class="btn slim">初期値に戻す</button></div>
+      <p class="footnote">プランクは「正面 → 右 → 左」を指定周回数で繰り返す。セット間休憩は初期値0秒（休憩なし）。必要なら15秒などに変更できる。設定はこのブラウザ内に保存。</p>
+    </details>
+  </section>
+  <p class="footer">重要：iPhoneのブラウザは画面ロック・別アプリへの切替時にタイマーや通知音が止まることがあります。この版では画面が非表示になると自動で一時停止します。運動中はこの画面を表示したまま使ってください。可能なら画面を消さない機能を使用します。カチカチ音は準備・運動・休憩・カウントアップ種目中に1秒ごとに鳴り、一時停止と終了時は止まります。音量は端末側で調整してください。腰に痛みが出る種目は中止してください。</p>
+</main>
+<script>
+(()=>{'use strict';
+  const defaults={prep:10,plank:35,plankRounds:2,plankBetween:0,postPlank:15,postDeadbug:20,postBack:20,postPushup:15,squat:20,weight:82};
+  const fieldDefs=[['prep','準備（秒）',0,120],['plank','プランク1セット（秒）',5,180],['plankRounds','正面・右・左の周回数',1,10],['plankBetween','プランクのセット間休憩（秒）',0,120],['postPlank','プランク後休憩（秒）',0,120],['postDeadbug','デッドバグ後休憩（秒）',0,120],['postBack','背筋後休憩（秒）',0,120],['postPushup','腕立て後休憩（秒）',0,120],['squat','スクワット目標（回）',1,100],['weight','体重（kg）',20,300,.1]];
+  const $=id=>document.getElementById(id);
+  function readSaved(){try{const o=JSON.parse(localStorage.getItem('workoutTimerCfg')||'{}');const c={...defaults};for(const [id,,min,max,step=1] of fieldDefs){const v=Number(o[id]);if(Number.isFinite(v)&&v>=min&&v<=max&&(step!==1||Number.isInteger(v)))c[id]=v;}return c;}catch{return {...defaults}}}
+  let cfg=readSaved(),steps=[],index=0,phase='idle',startedAt=0,heldMs=0,audio=null,wakeLock=null,raf=null,prevSecond=0,records=[],wakeToken=0,wakePending=false;
+  const minuteFormat=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,'0')}`;
+  const active=()=>phase==='running'||phase==='paused';
+  function append(name,sec,type='work',spoken=name,met=type==='work'?2.8:0){if(sec===null||sec>0)steps.push({name,sec,type,spoken,met});}
+  function build(){steps=[];append('準備',cfg.prep,'prep');for(let j=0;j<cfg.plankRounds;j++){for(let i=0;i<3;i++){const p=['正面','右','左'][i];append(`${p}プランク（${j+1}周目）`,cfg.plank,'work',`${p}プランク`);if(!(j===cfg.plankRounds-1&&i===2))append('プランク間の休憩',cfg.plankBetween,'rest','休憩');}}
+    append('休憩',cfg.postPlank,'rest');append('デッドバグ',null);append('休憩',cfg.postDeadbug,'rest');append('背筋',null,'work','はいきん');append('休憩',cfg.postBack,'rest');append('腕立て伏せ',null,'work','腕立て伏せ',3);append('休憩',cfg.postPushup,'rest');append(`スクワット ${cfg.squat}回`,null,'work',`スクワット、${cfg.squat}回`,3);renderList();renderIdle();}
+  function totalSeconds(){return steps.reduce((n,x)=>n+(x.sec||0),0)}
+  function renderList(){const el=$('stepList');el.innerHTML='';steps.forEach((s,i)=>{const div=document.createElement('div');div.className='step '+(s.type==='rest'?'rest-step':'');div.dataset.index=i;for(const [t,c] of [[i+1,'num'],[s.name,''],[s.sec===null?'計測':s.sec+'秒','duration']]){const x=document.createElement('span');x.className=c;x.textContent=t;div.append(x);}el.append(div)});$('menuSummary').textContent='固定 '+minuteFormat(totalSeconds())+' ＋ 4種目';}
+  function highlight(){document.querySelectorAll('.step').forEach(node=>{const i=Number(node.dataset.index);node.classList.toggle('active',active()&&i===index);node.classList.toggle('passed',records.some(r=>r.index===i));});}
+  function controlsLocked(on){$('applyBtn').disabled=on;$('defaultsBtn').disabled=on;$('resetBtn').disabled=!on;document.querySelectorAll('#settingsFields input').forEach(n=>n.disabled=on);}
+  function renderIdle(){$('timerPanel').className='timer';$('countLine').textContent='準備OK';$('currentName').textContent='スタートを押して開始';$('clock').textContent=minuteFormat(steps[0]?.sec||0);$('clock').disabled=true;$('unitLabel').textContent='開始待ち';$('progressBar').style.width='0%';$('nextName').textContent='次：'+(steps.find(s=>s.type==='work')?.name||'運動');$('totalRemain').textContent=`固定時間 ${minuteFormat(totalSeconds())} ＋ 4種目の実測時間`;$('mainBtn').textContent='▶ スタート';$('skipBtn').disabled=true;$('skipBtn').textContent='次へ →';$('status').textContent='';$('result').hidden=true;controlsLocked(false);highlight();}
+  function elapsed(now=performance.now()){const s=steps[index];const ms=heldMs+(phase==='running'?Math.max(0,now-startedAt):0);return s?.sec==null?ms:Math.min(ms,s.sec*1000);}
+  function draw(){if(!active())return;const cur=steps[index];const manual=cur.sec===null,ms=elapsed();$('timerPanel').className='timer'+(cur.type==='rest'?' rest':'')+(manual?' manual':'');$('countLine').textContent=phase==='paused'?'一時停止中':`${index+1} / ${steps.length} ステップ`;$('currentName').textContent=cur.name;$('clock').textContent=minuteFormat(manual?Math.floor(ms/1000):Math.ceil((cur.sec*1000-ms)/1000));$('clock').disabled=!manual||phase!=='running';$('clock').setAttribute('aria-label',manual?(index===steps.length-1?'時計をタップして完了':'時計をタップして次へ'):'残り時間');$('unitLabel').textContent=phase==='paused'?'再開を押して続ける':manual?(index===steps.length-1?'タップで完了':'タップで種目終了 → 次へ'):'残り時間';$('progressBar').style.width=manual?'0%':`${ms/(cur.sec*1000)*100}%`;$('nextName').textContent=steps[index+1]?'次：'+steps[index+1].name:'次：ゴール';$('totalRemain').textContent=`運動時間 ${minuteFormat(Math.floor((records.reduce((n,r)=>n+(r.met?r.ms:0),0)+(cur.met?ms:0))/1000))}`;$('mainBtn').textContent=phase==='paused'?'▶ 再開':'Ⅱ 一時停止';$('skipBtn').disabled=phase==='paused';$('skipBtn').textContent=index===steps.length-1?'✓ 完了':'次へ →';highlight();}
+  function getAudio(){try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audio=new AC()}if(audio&&audio.state==='suspended')audio.resume();}catch{}return audio;}
+  function tone(freq=780,duration=.1,delay=0,gain=.16){if(!$('soundOn').checked)return;const a=getAudio();if(!a)return;try{const now=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(gain,now+.01);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(a.destination);o.start(now);o.stop(now+duration+.02);}catch{}}
+  // 秒針風の短いクリック音。合図音とは別のオン/オフ設定を持つ。
+  function click(){
+    if(!$('tickOn').checked)return;
+    const a=getAudio();if(!a)return;
+    try{
+      const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+      o.type='triangle';o.frequency.setValueAtTime(1500,t);
+      o.frequency.exponentialRampToValueAtTime(780,t+.025);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(.075,t+.002);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.03);
+      o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.035);
+    }catch{}
+  }
+  function announce(s){if(!$('voiceOn').checked||!window.speechSynthesis)return;try{speechSynthesis.cancel();const msg=new SpeechSynthesisUtterance(s.spoken);msg.lang='ja-JP';msg.rate=1.13;msg.volume=.9;speechSynthesis.speak(msg);}catch{}}
+  function cue(s){if(s.type==='rest'){tone(600,.13)}else if(s.type==='prep'){tone(520,.13);tone(700,.15,.18)}else if(s.sec===null){tone(900,.15);tone(1100,.2,.19)}else{tone(900,.10);tone(900,.15,.16)}announce(s);}
+  // 計測中・一時停止中とも画面起動ロックを維持する。
+  const wantsWakeLock=()=>active()&&document.visibilityState==='visible';
+  async function lock(){
+    if(!wantsWakeLock()||wakePending)return;
+    if(wakeLock&&!wakeLock.released)return;
+    if(!('wakeLock' in navigator)){$('wakeStatus').textContent='画面スリープ防止非対応';return;}
+    const token=++wakeToken;wakePending=true;
+    try{
+      const l=await navigator.wakeLock.request('screen');
+      if(token!==wakeToken||!wantsWakeLock()) {await l.release();return;}
+      if(l.released){$('wakeStatus').textContent='画面スリープ防止が解除されました';return;}
+      wakeLock=l;$('wakeStatus').textContent='画面スリープ防止中（一時停止中も有効）';
+      l.addEventListener('release',()=>{if(wakeLock===l){wakeLock=null;$('wakeStatus').textContent=active()?'画面スリープ防止が解除されました':'';}});
+    }catch{if(token===wakeToken&&wantsWakeLock())$('wakeStatus').textContent='画面スリープ防止を利用できません';}
+    finally{wakePending=false;if(token!==wakeToken&&wantsWakeLock())lock();}
+  }
+  function unlock(){++wakeToken;const l=wakeLock;wakeLock=null;try{l?.release().catch(()=>{})}catch{}$('wakeStatus').textContent='';}
+  function cancelTick(){if(raf!==null)cancelAnimationFrame(raf);raf=null;}
+  function start(){getAudio();cancelTick();records=[];index=0;phase='running';$('result').hidden=true;$('status').textContent='';controlsLocked(true);enter();lock();tick();}
+  function enter(){heldMs=0;startedAt=performance.now();prevSecond=0;cue(steps[index]);draw();}
+  function record(completed){const cur=steps[index];if(!cur)return;records.push({...cur,index,ms:elapsed(),completed});}
+  function next(){if(phase!=='running')return;const cur=steps[index];record(cur.sec===null||elapsed()>=cur.sec*1000);cancelTick();index++;if(index>=steps.length){finish(false);return;}enter();tick();}
+  function finish(stopped){if(!active())return;if(stopped)record(false);phase='done';cancelTick();unlock();try{speechSynthesis.cancel()}catch{};if(!stopped){tone(990,.14);tone(1250,.16,.2);tone(1550,.28,.42);announce({spoken:'おつかれさまでした'});}
+    const workMs=records.reduce((n,r)=>n+(r.met?r.ms:0),0),allMs=records.reduce((n,r)=>n+r.ms,0),kcal=records.reduce((n,r)=>n+(r.met?1.05*(r.met-1)*cfg.weight*r.ms/3600000:0),0),workDone=records.filter(r=>r.met&&r.completed).length,workTotal=steps.filter(r=>r.met).length;
+    $('timerPanel').className='timer';$('countLine').textContent=stopped?'STOP':'FINISH';$('currentName').textContent=stopped?'トレーニング中止':'今日もおつかれさま！';$('clock').textContent=stopped?'—':'✓';$('clock').disabled=true;$('unitLabel').textContent=`推定活動カロリー 約 ${Math.round(kcal)} kcal`;$('nextName').textContent=`運動 ${minuteFormat(Math.floor(workMs/1000))} ／ ${workDone} / ${workTotal} セット・種目完了`;$('totalRemain').textContent=`準備・休憩を含む計測時間 ${minuteFormat(Math.floor(allMs/1000))}`;$('mainBtn').textContent='▶ もう一度';$('skipBtn').disabled=true;$('progressBar').style.width=`${workDone/workTotal*100}%`;$('status').textContent='';controlsLocked(false);highlight();
+    $('resultTitle').textContent=stopped?'中止時点の結果':'トレーニング結果';const stats=$('resultStats');stats.innerHTML='';for(const t of [`約 ${Math.round(kcal)} kcal（活動）`,`運動 ${minuteFormat(Math.floor(workMs/1000))}`,`体重 ${cfg.weight} kg`,`完了 ${workDone}/${workTotal}`]){const x=document.createElement('span');x.className='pill';x.textContent=t;stats.append(x);}const list=$('resultList');list.innerHTML='';records.filter(r=>r.met).forEach(r=>{const row=document.createElement('div');row.className='step';for(const t of [r.completed?'✓':'—',r.name+(r.completed?'':'（途中）'),minuteFormat(Math.floor(r.ms/1000))]){const x=document.createElement('span');x.textContent=t;row.append(x);}list.append(row);});$('result').hidden=false;
+  }
+  function tick(){cancelTick();if(phase!=='running')return;const cur=steps[index],ms=elapsed();if(cur.sec!==null&&ms>=cur.sec*1000){next();return;}const sec=Math.floor(ms/1000);if(sec>prevSecond){prevSecond=sec;click();if(cur.sec!==null&&cur.sec-sec<=3)tone(680,.08);}draw();raf=requestAnimationFrame(tick);}
+  function pause(){if(phase==='running'){heldMs=elapsed();phase='paused';cancelTick();try{speechSynthesis.cancel()}catch{}draw();lock();}else if(phase==='paused'){getAudio();startedAt=performance.now();phase='running';$('status').textContent='';lock();tick();}}
+  function fields(){const wrap=$('settingsFields');wrap.innerHTML='';fieldDefs.forEach(([id,label,min,max,step=1])=>{const box=document.createElement('label');box.className='field';box.textContent=label;const inp=document.createElement('input');inp.type='number';inp.id='cfg_'+id;inp.min=min;inp.max=max;inp.step=step;inp.value=cfg[id];box.appendChild(inp);wrap.appendChild(box)})}
+  function apply(){if(active())return;const nextCfg={};for(const [id,label,min,max,step=1] of fieldDefs){const val=$('cfg_'+id).value,raw=Number(val);if(!String(val).trim()||!Number.isFinite(raw)||(step===1&&!Number.isInteger(raw))||raw<min||raw>max){$('status').textContent='「'+label+'」は'+min+'〜'+max+'の範囲で入力してね';return;}nextCfg[id]=raw;}cfg=nextCfg;try{localStorage.setItem('workoutTimerCfg',JSON.stringify(cfg))}catch{}phase='idle';records=[];index=0;build();$('status').textContent='設定を反映したよ';$('settingsDetails').open=false;}
+  $('mainBtn').addEventListener('click',()=>{if(!active())start();else pause()});$('skipBtn').addEventListener('click',next);$('clock').addEventListener('click',()=>{if(phase==='running'&&steps[index].sec===null)next()});$('resetBtn').addEventListener('click',()=>{if(active())finish(true)});$('applyBtn').addEventListener('click',apply);$('defaultsBtn').addEventListener('click',()=>{if(active())return;cfg={...defaults};fields();apply()});$('testBtn').addEventListener('click',()=>{getAudio();click();tone(880,.12,.12);tone(1050,.16,.30);announce({spoken:'はいきん、スタート'})});
+  $('soundOn').addEventListener('change',()=>{try{localStorage.setItem('workoutTimerSound',$('soundOn').checked?'1':'0')}catch{}});$('tickOn').addEventListener('change',()=>{try{localStorage.setItem('workoutTimerTick',$('tickOn').checked?'1':'0')}catch{}});$('voiceOn').addEventListener('change',()=>{try{localStorage.setItem('workoutTimerVoice',$('voiceOn').checked?'1':'0')}catch{}});try{$('soundOn').checked=localStorage.getItem('workoutTimerSound')!=='0';$('tickOn').checked=localStorage.getItem('workoutTimerTick')!=='0';$('voiceOn').checked=localStorage.getItem('workoutTimerVoice')!=='0';}catch{}
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'){
+      if(phase==='running'){pause();$('status').textContent='画面が非表示になったため一時停止しました。再開を押してください。';}
+      unlock();
+    }else if(active()){lock();}
+  });
+
+  fields();build();
+})();
+</script>
+</body>
+</html>
